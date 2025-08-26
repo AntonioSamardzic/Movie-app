@@ -1,0 +1,62 @@
+@if (isLoading()) {
+  <div class="spinner-wrapper">
+    <mat-progress-spinner
+      mode="indeterminate"
+      diameter="100"
+    ></mat-progress-spinner>
+    <p class="spinner__text">Loading...</p>
+  </div>
+} @else {
+  <div class="search-box">
+    <input
+      type="text"
+      placeholder="Search movies..."
+      [(ngModel)]="searchTerm"
+    />
+  </div>
+
+  <div class="cards-grid">
+    @for (movie of movies(); track movie.title) {
+      <div class="card">
+        <div class="card_image_wrapper">
+          <img
+            src="{{
+              movie.thumbnail ? movie.thumbnail : 'assets/NoMovieAvailable.png'
+            }}"
+            alt="{{ movie.title }}"
+          />
+        </div>
+
+        <div class="card-content">
+          <h3>{{ movie.title }}</h3>
+          <p>{{ movie.genres }}</p>
+          <button class="card__button --link" (click)="openModal(movie)">
+            More Info
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <div class="empty__state">
+        <img src="assets/nothing-found.png" alt="empty state" />
+        No movies by that title, please try a different one.
+      </div>
+    }
+  </div>
+
+  <mat-paginator
+    class="sticky-paginator"
+    [length]="totalMovies()"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[25, 50, 100]"
+    (page)="onPageChange($event)"
+    aria-label="Select page"
+  >
+  </mat-paginator>
+
+  <app-item-modal
+    class="card__modal"
+    [movie]="selectedMovie()"
+    (close)="closeModal()"
+  ></app-item-modal>
+}
